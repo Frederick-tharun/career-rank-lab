@@ -8,14 +8,20 @@ jobs:
     strategy:
       matrix:
         python: ['3.11', '3.12']
+    env:
+      OMP_NUM_THREADS: '1'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python }}
+      - run: python -m pip install -r requirements-product.txt
       - run: python -m unittest discover -s tests -v
       - run: python -m career_rank.evaluate --output benchmark.json
+      - run: python -m career_rank.measure --output embedding-benchmark.json
       - uses: actions/upload-artifact@v4
         with:
           name: benchmark-py${{ matrix.python }}
-          path: benchmark.json
+          path: |
+            benchmark.json
+            embedding-benchmark.json

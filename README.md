@@ -1,71 +1,81 @@
 # Career Rank Lab
 
-**How much does query understanding help job search, and where does it hurt?**
+A local, single-user job search app for finding and saving real roles. It indexes official employer listings, takes a search phrase or skills summary, and ranks jobs with keywords, learned embeddings, or both. It never submits applications or contacts employers. This is an independent portfolio product, not affiliated with JobLeads.
 
-An independent portfolio project inspired by the JobLeads AI Engineer (Search & Matching) posting. It compares three rankers on the same query, makes matches inspectable, and records the queries that regress. It is not affiliated with JobLeads.
+## Run on your Mac
 
-## Run locally
-
-Requires **Python 3.11+**. No packages, credentials, or model downloads.
+Use Python 3.11 or 3.12. If you've already cloned the repo, run `git pull` first.
 
 ```bash
-python3 -m career_rank.web
-# Open http://127.0.0.1:8000
-python3 -m unittest discover -s tests -v
-python3 -m career_rank.evaluate --output benchmark.json
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements-product.txt
+python -m career_rank.product sync
+python -m career_rank.product serve
 ```
 
-Try **“I want to put models into production and watch their response times.”** Then try **“ETL pipelines SQL dbt”** to see a regression. Select a city and language to see hard filters applied before ranking. To search the separately sourced sample of real public postings instead:
+Open **http://127.0.0.1:8000**. Search for a role or paste a skills-only summary, choose a ranking method, open an original posting, or save it for later. The first run downloads about 30 MB of pinned, checksum-verified embedding files from Hugging Face. No API key, account or local LLM is required for search or matching.
+
+The catalogue is local and starts empty. `sync` refreshes Germany-location listings from the official Greenhouse boards for Wooga, Celonis, HelloFresh and AutoScout24. To refresh hourly while a Terminal is open, run `python -m career_rank.product sync --every 60` in a second Terminal from the repo. Use `--board wooga` to refresh only one board. A failed board refresh does not erase the last successful snapshot. A valid snapshot removes roles no longer in the feed, and any saved role that disappears is marked unavailable. Check the original listing for requirements and status. Exact location is the employer-supplied label, and the language of a job ad is not treated as the candidate's language requirement.
+
+Bring your own authorized listings using `python -m career_rank.product import path/to/listings.csv`. Use the columns in `data/public-listing-snapshot.csv`, including an HTTPS `source`. The app distinguishes imported from feed-refreshed records. The tracked CSV is a small historical sample, not the live catalogue.
+
+### Optional: LLM-based résumé and query understanding
+
+Install [Ollama](https://ollama.com/) and open it. Then:
 
 ```bash
-python3 -m career_rank.web --csv data/public-listing-snapshot.csv
+ollama pull qwen2.5:1.5b
+python -m career_rank.product serve --ollama-model qwen2.5:1.5b
 ```
 
-The live search demo also accepts your own CSV with the same seven required columns as `data/jobs.csv`. The real-listing snapshot contains short, original summaries and source links; sources can change and this is not a live vacancy tracker. The benchmark uses the separate 30-document authored fixture, not the public snapshot.
+Select **Extract explicit roles and skills with local Ollama** in the form. It requests structured role/skill phrases from the local service, accepts only phrases present in your text, and does not infer a candidate's qualifications or set hard filters. If the model is unavailable or returns unusable output, ranking falls back to the original input and the UI tells you. Input is not written to SQLite or URL history. Remove personal contact details anyway; Ollama is a separately managed process. The HTTP contract, output validation and fallback are covered by automated tests; usability and quality vary with the installed LLM.
 
-## How it works
+## Stack and design decisions
 
-`CSV → indexed term counts / concepts → hard filters → ranked candidates → evidence cards`
+- **Python** local HTTP app and JSON API. No browser framework, telemetry, account sharing, or external upload.
+- **Official Greenhouse read feeds + SQLite** for current listings, source links, persistent bookmarks and content-addressed embedding cache. SQLite holds the current snapshot, not historical job descriptions.
+- **Model2Vec Potion 8M** produces 256-dimensional local embeddings. **FAISS FlatIP** is the exact default. Optional **FAISS HNSW** (`serve --hnsw`) accelerates unfiltered retrieval. Hard filters use exact search over eligible jobs to avoid excluding valid candidates because of approximate retrieval.
+- **BM25 + weighted reciprocal rank fusion** for the keyword and hybrid rankers. Similarity is not a qualification assessment. A fixed cutoff is a simple guard against weak vector results, not a calibrated probability. The packaged model is English-oriented.
+- **Optional local Ollama** extracts evidence from the query or résumé. Raw input is never written to the catalogue, benchmark, or repository.
 
-- **Keyword:** BM25 with title weighting. A solid baseline for exact skills and names.
-- **Concept:** Small deterministic vocabulary maps phrases such as *response times* and *latency* to related concepts. This is query expansion, **not** embeddings, an LLM, or vector search.
-- **Hybrid:** Weighted reciprocal rank fusion combines ranked results, without comparing incompatible raw scores. Each hit shows its shared terms and concepts, not a purported hiring probability.
-- **Privacy:** Query or short skills summary only. The local demo uses POST and does not store or send text. It ranks listings for a person, not people for employers.
+The app binds to loopback. Do not expose this development HTTP server on the public internet. A shared production deployment would need authentication, tenant and data isolation, a hardened application server, monitoring, and source coverage beyond four boards. An online A/B test was not run.
 
-### JSON API
+### API example
 
 ```bash
 curl -s http://127.0.0.1:8000/api/search \
   -H 'Content-Type: application/json' \
-  -d '{"query":"SQL Power BI KPI dashboards","city":"Erlangen","method":"hybrid","k":3}'
+  -d '{"query":"Python retrieval and ranking","method":"hybrid","mode":"query","k":5}'
 ```
 
-Allowed filters: `city`, `work_mode`, `language`, `level`. Exact, case-insensitive matches; blank means unrestricted. HTTP 400 for invalid input, 413 for bodies over the limit. `GET /healthz` checks the process. This HTTP server is for local demonstration, not production deployment.
+`GET /healthz` reports index size. The API supports keyword, vector and hybrid modes. Results include the official source URL, observed date and matching terms; no application calls are made. `understand: true` explicitly enables local phrase extraction when configured.
 
-## Experiment
+## What was measured
 
-Hypothesis: concept expansion improves paraphrased queries, while fusion can protect precise results. Results below are from the fixed **test split: 14 scenarios (12 answerable and 2 no-match)**. Relevance is graded 0–3. The 5-query dev split is reported separately. Both splits are authored demo cases; test is not independent external validation.
+```bash
+python -m unittest discover -s tests -v
+python -m career_rank.measure --output embedding-benchmark.json
+python -m career_rank.measure --scale 50000 --output scale-benchmark.json
+```
 
-| Recipe | nDCG@5 ↑ | Precision@5 ↑ | Recall@5 ↑ | MRR@5 ↑ | Correct no-match |
-|---|---:|---:|---:|---:|---:|
-| Keyword | 0.719 | 0.250 | 0.569 | 0.833 | 2/2 |
-| Concept | 0.878 | 0.467 | 0.896 | 1.000 | 2/2 |
-| Hybrid | 0.884 | 0.433 | 0.854 | 1.000 | 2/2 |
+| Ranker | nDCG@5 | Recall@5 | No-match smoke tests |
+|---|---:|---:|---:|
+| BM25 | 0.719 | 0.569 | 2/2 |
+| Learned embedding | 0.806 | 0.708 | 2/2 |
+| BM25 + learned embedding | 0.779 | 0.667 | 2/2 |
 
-Hybrid vs. keyword: **+0.165 nDCG@5** on this fixture. On the four paraphrases, keyword scored **0.326**, concept **0.831**, hybrid **0.745**. Hybrid also regressed on two queries: broader concept matches promoted the wrong ETL role and pushed a recruiting role ahead of a better automation match. Concept alone had higher recall and precision than hybrid here. The JSON report includes per-query results, percentile latency and paired bootstrap uncertainty. Timings are local warm index calls, not API or production latency.
+The benchmark uses 14 authored scenarios, not private or live usage data. The old hand-written concept baseline scored 0.884 for its hybrid recipe on this fixture, so the learned hybrid **did not** beat that baseline here. The official feed test verified working ingestion and search, not relevance on real users. The separate HNSW probe uses 50,000 generated vectors to compare approximate retrieval to exact retrieval: on that probe HNSW improved p95 search-only latency (about 1.84 → 0.54 ms), but recovered only 31% of exact top-10 neighbors. That trade-off is why exact search remains the default. Neither figure is a production SLA.
 
-**Decision:** Keep BM25 as the control, use hybrid as the next offline candidate, and do not claim a production win. Before an online test, build independently judged examples from permissioned query/catalogue data, add multilingual and filter cases, and compare a real embedding model. See [experiment and rollout notes](docs/experiment.md).
+[Measured output](docs/embedding-benchmark.json) · [Original baseline](docs/baseline-v1.md) · [Experiment and rollout notes](docs/experiment.md) · [VS Code walkthrough](docs/walkthrough.md)
 
-## Repository guide
+## Read the code
 
-| File | Start here for |
+| File | What it does |
 |---|---|
-| `career_rank/search.py` | Indexing, filters, BM25, query expansion and fusion |
-| `career_rank/web.py` | Screen, request validation, JSON API and local server |
-| `career_rank/evaluate.py` | Ranking metrics, paired comparisons and timing |
-| `data/jobs.csv`, `data/queries.json` | Authored benchmark postings and relevance labels |
-| `data/public-listing-snapshot.csv` | Real public postings, paraphrased with source URLs |
-| `tests/test_search.py` | Search and live HTTP integration tests |
-| `.github/workflows/ci.yml` | Test and benchmark pipeline on Python 3.11 and 3.12 |
-
-[Walk through the code from scratch](docs/walkthrough.md) · [Raw test benchmark](docs/benchmark.json)
+| `career_rank/product.py` | Runs the local server, renders the app, validates searches, and saves jobs |
+| `career_rank/catalog.py` | Fetches official boards, validates data and persists listings and bookmarks |
+| `career_rank/vector.py` | Encodes listings and queries, caches vectors, ranks with FAISS and combines rankings |
+| `career_rank/understanding.py` | Calls local Ollama, validates evidence and rejects unsupported phrases |
+| `career_rank/measure.py` | Evaluates learned ranking and checks the ANN latency/recall trade-off |
+| `career_rank/web.py` | Original offline baseline comparison UI; use `product` for current listings |

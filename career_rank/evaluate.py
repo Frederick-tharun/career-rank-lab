@@ -45,11 +45,11 @@ def paired_interval(deltas, draws=3000):
     return [mean(deltas), percentile(samples, .025), percentile(samples, .975)]
 
 
-def evaluate(index, queries, k=5, repetitions=30):
+def evaluate(index, queries, k=5, repetitions=30, methods=METHODS):
     if not queries or repetitions < 1:
         raise ValueError("Provide evaluation queries and at least one timing repetition")
     all_methods = {}
-    for method in METHODS:
+    for method in methods:
         rows, timings = [], []
         for example in queries:
             params = {name: example[name] for name in FIELDS if example.get(name)}

@@ -1,0 +1,663 @@
+{
+  "split": "test",
+  "k": 5,
+  "query_count": 14,
+  "timings_per_query": 30,
+  "methods": {
+    "keyword": {
+      "macro": {
+        "ndcg": 0.7189378128251592,
+        "precision": 0.25,
+        "recall": 0.5694444444444444,
+        "rr": 0.8333333333333334
+      },
+      "by_slice": {
+        "exact": {
+          "queries": 4,
+          "ndcg": 0.907474718980394
+        },
+        "hard_filter": {
+          "queries": 2,
+          "ndcg": 0.9733838380633502
+        },
+        "paraphrase": {
+          "queries": 4,
+          "ndcg": 0.3263477996294949
+        },
+        "resume": {
+          "queries": 2,
+          "ndcg": 0.8725980016678276
+        }
+      },
+      "abstention": {
+        "correct": 2,
+        "total": 2
+      },
+      "latency_ms": {
+        "p50": 0.07055600008243346,
+        "p95": 0.12742100000195933,
+        "p99": 0.1471809999884499
+      },
+      "per_query": [
+        {
+          "id": "t01",
+          "slice": "exact",
+          "results": [
+            "j01"
+          ],
+          "ndcg": 0.7125794632086188,
+          "precision": 0.2,
+          "recall": 0.25,
+          "rr": 1.0
+        },
+        {
+          "id": "t02",
+          "slice": "exact",
+          "results": [
+            "j06",
+            "j12",
+            "j30",
+            "j18",
+            "j29"
+          ],
+          "ndcg": 1.0,
+          "precision": 0.4,
+          "recall": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": "t03",
+          "slice": "paraphrase",
+          "results": [],
+          "ndcg": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "rr": 0.0
+        },
+        {
+          "id": "t04",
+          "slice": "paraphrase",
+          "results": [
+            "j26",
+            "j04",
+            "j23",
+            "j21",
+            "j15"
+          ],
+          "ndcg": 1.0,
+          "precision": 0.6,
+          "recall": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": "t05",
+          "slice": "resume",
+          "results": [
+            "j02",
+            "j18",
+            "j15"
+          ],
+          "ndcg": 0.9580414003446834,
+          "precision": 0.4,
+          "recall": 0.6666666666666666,
+          "rr": 1.0
+        },
+        {
+          "id": "t06",
+          "slice": "hard_filter",
+          "results": [
+            "j16"
+          ],
+          "ndcg": 1.0,
+          "precision": 0.2,
+          "recall": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": "t07",
+          "slice": "hard_filter",
+          "results": [
+            "j07",
+            "j20",
+            "j27"
+          ],
+          "ndcg": 0.9467676761267002,
+          "precision": 0.4,
+          "recall": 0.6666666666666666,
+          "rr": 1.0
+        },
+        {
+          "id": "t08",
+          "slice": "no_match",
+          "results": [],
+          "abstained": true
+        },
+        {
+          "id": "t09",
+          "slice": "no_match",
+          "results": [],
+          "abstained": true
+        },
+        {
+          "id": "t10",
+          "slice": "paraphrase",
+          "results": [
+            "j04",
+            "j01",
+            "j15",
+            "j09",
+            "j19"
+          ],
+          "ndcg": 0.30539119851797947,
+          "precision": 0.2,
+          "recall": 0.25,
+          "rr": 1.0
+        },
+        {
+          "id": "t11",
+          "slice": "exact",
+          "results": [
+            "j15",
+            "j21",
+            "j26",
+            "j07",
+            "j20"
+          ],
+          "ndcg": 1.0,
+          "precision": 0.2,
+          "recall": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": "t12",
+          "slice": "paraphrase",
+          "results": [],
+          "ndcg": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "rr": 0.0
+        },
+        {
+          "id": "t13",
+          "slice": "exact",
+          "results": [
+            "j14",
+            "j21",
+            "j30"
+          ],
+          "ndcg": 0.9173194127129571,
+          "precision": 0.2,
+          "recall": 0.5,
+          "rr": 1.0
+        },
+        {
+          "id": "t14",
+          "slice": "resume",
+          "results": [
+            "j11",
+            "j02",
+            "j09",
+            "j25",
+            "j06"
+          ],
+          "ndcg": 0.7871546029909718,
+          "precision": 0.2,
+          "recall": 0.5,
+          "rr": 1.0
+        }
+      ]
+    },
+    "concept": {
+      "macro": {
+        "ndcg": 0.8778086000330494,
+        "precision": 0.4666666666666667,
+        "recall": 0.8958333333333334,
+        "rr": 1.0
+      },
+      "by_slice": {
+        "exact": {
+          "queries": 4,
+          "ndcg": 0.9011017692094123
+        },
+        "hard_filter": {
+          "queries": 2,
+          "ndcg": 0.8403030283801005
+        },
+        "paraphrase": {
+          "queries": 4,
+          "ndcg": 0.8305158266086583
+        },
+        "resume": {
+          "queries": 2,
+          "ndcg": 0.9633133801820546
+        }
+      },
+      "abstention": {
+        "correct": 2,
+        "total": 2
+      },
+      "latency_ms": {
+        "p50": 0.0729399999954694,
+        "p95": 0.12803199990685243,
+        "p99": 0.16582900002504175
+      },
+      "per_query": [
+        {
+          "id": "t01",
+          "slice": "exact",
+          "results": [
+            "j01",
+            "j24",
+            "j05",
+            "j27"
+          ],
+          "ndcg": 0.9561583899187895,
+          "precision": 0.6,
+          "recall": 0.75,
+          "rr": 1.0
+        },
+        {
+          "id": "t02",
+          "slice": "exact",
+          "results": [
+            "j12",
+            "j30",
+            "j06"
+          ],
+          "ndcg": 0.7309292742059024,
+          "precision": 0.4,
+          "recall": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": "t03",
+          "slice": "paraphrase",
+          "results": [
+            "j17",
+            "j21",
+            "j03",
+            "j05",
+            "j12"
+          ],
+          "ndcg": 0.7040802505539449,
+          "precision": 0.6,
+          "recall": 0.75,
+          "rr": 1.0
+        },
+        {
+          "id": "t04",
+          "slice": "paraphrase",
+          "results": [
+            "j23",
+            "j26",
+            "j04"
+          ],
+          "ndcg": 0.7363636171343382,
+          "precision": 0.6,
+          "recall": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": "t05",
+          "slice": "resume",
+          "results": [
+            "j02",
+            "j18",
+            "j06",
+            "j20"
+          ],
+          "ndcg": 0.9941825709069458,
+          "precision": 0.6,
+          "recall": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": "t06",
+          "slice": "hard_filter",
+          "results": [
+            "j16"
+          ],
+          "ndcg": 1.0,
+          "precision": 0.2,
+          "recall": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": "t07",
+          "slice": "hard_filter",
+          "results": [
+            "j11",
+            "j20",
+            "j07",
+            "j27"
+          ],
+          "ndcg": 0.6806060567602009,
+          "precision": 0.6,
+          "recall": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": "t08",
+          "slice": "no_match",
+          "results": [],
+          "abstained": true
+        },
+        {
+          "id": "t09",
+          "slice": "no_match",
+          "results": [],
+          "abstained": true
+        },
+        {
+          "id": "t10",
+          "slice": "paraphrase",
+          "results": [
+            "j10",
+            "j09",
+            "j13",
+            "j02",
+            "j04"
+          ],
+          "ndcg": 0.8816194387463502,
+          "precision": 0.6,
+          "recall": 0.75,
+          "rr": 1.0
+        },
+        {
+          "id": "t11",
+          "slice": "exact",
+          "results": [
+            "j15",
+            "j25",
+            "j27",
+            "j06",
+            "j20"
+          ],
+          "ndcg": 1.0,
+          "precision": 0.2,
+          "recall": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": "t12",
+          "slice": "paraphrase",
+          "results": [
+            "j01",
+            "j24",
+            "j05",
+            "j27"
+          ],
+          "ndcg": 1.0,
+          "precision": 0.6,
+          "recall": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": "t13",
+          "slice": "exact",
+          "results": [
+            "j14"
+          ],
+          "ndcg": 0.9173194127129571,
+          "precision": 0.2,
+          "recall": 0.5,
+          "rr": 1.0
+        },
+        {
+          "id": "t14",
+          "slice": "resume",
+          "results": [
+            "j11",
+            "j09",
+            "j02",
+            "j20"
+          ],
+          "ndcg": 0.9324441894571632,
+          "precision": 0.4,
+          "recall": 1.0,
+          "rr": 1.0
+        }
+      ]
+    },
+    "hybrid": {
+      "macro": {
+        "ndcg": 0.8837192001683232,
+        "precision": 0.43333333333333335,
+        "recall": 0.8541666666666666,
+        "rr": 1.0
+      },
+      "by_slice": {
+        "exact": {
+          "queries": 4,
+          "ndcg": 0.9268672587574739
+        },
+        "hard_filter": {
+          "queries": 2,
+          "ndcg": 0.996309752087351
+        },
+        "paraphrase": {
+          "queries": 4,
+          "ndcg": 0.7453981672212139
+        },
+        "resume": {
+          "queries": 2,
+          "ndcg": 0.9614745969652128
+        }
+      },
+      "abstention": {
+        "correct": 2,
+        "total": 2
+      },
+      "latency_ms": {
+        "p50": 0.07614400010425015,
+        "p95": 0.1371259999132235,
+        "p99": 0.21131699998022668
+      },
+      "per_query": [
+        {
+          "id": "t01",
+          "slice": "exact",
+          "results": [
+            "j01",
+            "j24",
+            "j05",
+            "j27"
+          ],
+          "ndcg": 0.9561583899187895,
+          "precision": 0.6,
+          "recall": 0.75,
+          "rr": 1.0
+        },
+        {
+          "id": "t02",
+          "slice": "exact",
+          "results": [
+            "j12",
+            "j06",
+            "j30",
+            "j18",
+            "j29"
+          ],
+          "ndcg": 0.8339912323981488,
+          "precision": 0.4,
+          "recall": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": "t03",
+          "slice": "paraphrase",
+          "results": [
+            "j17",
+            "j21",
+            "j03",
+            "j05",
+            "j12"
+          ],
+          "ndcg": 0.7040802505539449,
+          "precision": 0.6,
+          "recall": 0.75,
+          "rr": 1.0
+        },
+        {
+          "id": "t04",
+          "slice": "paraphrase",
+          "results": [
+            "j26",
+            "j23",
+            "j04",
+            "j21",
+            "j15"
+          ],
+          "ndcg": 0.9721212198129313,
+          "precision": 0.6,
+          "recall": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": "t05",
+          "slice": "resume",
+          "results": [
+            "j02",
+            "j18",
+            "j15",
+            "j06",
+            "j20"
+          ],
+          "ndcg": 0.9905050044732624,
+          "precision": 0.6,
+          "recall": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": "t06",
+          "slice": "hard_filter",
+          "results": [
+            "j16"
+          ],
+          "ndcg": 1.0,
+          "precision": 0.2,
+          "recall": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": "t07",
+          "slice": "hard_filter",
+          "results": [
+            "j07",
+            "j20",
+            "j27",
+            "j11"
+          ],
+          "ndcg": 0.9926195041747018,
+          "precision": 0.6,
+          "recall": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": "t08",
+          "slice": "no_match",
+          "results": [],
+          "abstained": true
+        },
+        {
+          "id": "t09",
+          "slice": "no_match",
+          "results": [],
+          "abstained": true
+        },
+        {
+          "id": "t10",
+          "slice": "paraphrase",
+          "results": [
+            "j04",
+            "j09",
+            "j02",
+            "j07",
+            "j01"
+          ],
+          "ndcg": 0.30539119851797947,
+          "precision": 0.2,
+          "recall": 0.25,
+          "rr": 1.0
+        },
+        {
+          "id": "t11",
+          "slice": "exact",
+          "results": [
+            "j15",
+            "j25",
+            "j07",
+            "j27",
+            "j20"
+          ],
+          "ndcg": 1.0,
+          "precision": 0.2,
+          "recall": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": "t12",
+          "slice": "paraphrase",
+          "results": [
+            "j01",
+            "j24",
+            "j05",
+            "j27"
+          ],
+          "ndcg": 1.0,
+          "precision": 0.6,
+          "recall": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": "t13",
+          "slice": "exact",
+          "results": [
+            "j14",
+            "j21",
+            "j30"
+          ],
+          "ndcg": 0.9173194127129571,
+          "precision": 0.2,
+          "recall": 0.5,
+          "rr": 1.0
+        },
+        {
+          "id": "t14",
+          "slice": "resume",
+          "results": [
+            "j11",
+            "j02",
+            "j09",
+            "j20",
+            "j25"
+          ],
+          "ndcg": 0.9324441894571632,
+          "precision": 0.4,
+          "recall": 1.0,
+          "rr": 1.0
+        }
+      ]
+    }
+  },
+  "hybrid_minus_keyword_ndcg_mean_ci95": [
+    0.16478138734316397,
+    9.111813321019402e-05,
+    0.3683955738857636
+  ],
+  "hybrid_regressions": [
+    {
+      "id": "t02",
+      "delta": -0.16600876760185124
+    },
+    {
+      "id": "t04",
+      "delta": -0.027878780187068686
+    }
+  ],
+  "pairwise_by_query_ndcg": {
+    "hybrid_wins": 6,
+    "ties": 4,
+    "keyword_wins": 2
+  }
+}

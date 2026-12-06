@@ -4,17 +4,17 @@ A local, single-user job search app for finding and saving real roles. It indexe
 
 ## Run on your Mac
 
-Use Python 3.11 or 3.12. If you've already cloned the repo, run `git pull` first.
+Use Python 3.12. If you've already cloned the repo, run `git pull` first. Use [uv](https://docs.astral.sh/uv/getting-started/installation/) to avoid accidentally using the Mac Command Line Tools' older Python. The pinned FAISS wheel for Apple Silicon requires macOS 14 or newer.
 
 ```bash
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install -r requirements-product.txt
+uv venv --python 3.12 .venv312
+uv pip install --python .venv312/bin/python -r requirements-product.txt
+source .venv312/bin/activate
 python -m career_rank.product sync
 python -m career_rank.product serve
 ```
 
-Open **http://127.0.0.1:8000**. Search for a role or paste a skills-only summary, choose a ranking method, open an original posting, or save it for later. The first run downloads about 30 MB of pinned, checksum-verified embedding files from Hugging Face. No API key, account or local LLM is required for search or matching.
+Open **http://127.0.0.1:8000**. Discover lists jobs immediately; search for a role or paste skills, compare ranking methods, and save jobs without leaving your results. The Saved tab opens your shortlist. If you already synced listings, skip the sync step when restarting. The first run downloads about 30 MB of pinned, checksum-verified embedding files from Hugging Face. No API key, account or local LLM is required.
 
 The catalogue is local and starts empty. `sync` refreshes Germany-location listings from the official Greenhouse boards for Wooga, Celonis, HelloFresh and AutoScout24. To refresh hourly while a Terminal is open, run `python -m career_rank.product sync --every 60` in a second Terminal from the repo. Use `--board wooga` to refresh only one board. A failed board refresh does not erase the last successful snapshot. A valid snapshot removes roles no longer in the feed, and any saved role that disappears is marked unavailable. Check the original listing for requirements and status. Exact location is the employer-supplied label, and the language of a job ad is not treated as the candidate's language requirement.
 
@@ -73,7 +73,8 @@ The benchmark uses 14 authored scenarios, not private or live usage data. The ol
 
 | File | What it does |
 |---|---|
-| `career_rank/product.py` | Runs the local server, renders the app, validates searches, and saves jobs |
+| `career_rank/product.py` | Runs the local server, validates searches, and saves jobs |
+| `career_rank/interface.py`, `career_rank/static/` | Render the responsive workspace and handle in-place bookmarks |
 | `career_rank/catalog.py` | Fetches official boards, validates data and persists listings and bookmarks |
 | `career_rank/vector.py` | Encodes listings and queries, caches vectors, ranks with FAISS and combines rankings |
 | `career_rank/understanding.py` | Calls local Ollama, validates evidence and rejects unsupported phrases |

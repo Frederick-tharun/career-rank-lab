@@ -136,7 +136,18 @@ class ProductTests(unittest.TestCase):
         self.addCleanup(server.shutdown)
         base = f"http://127.0.0.1:{server.server_port}"
         with urlopen(base+"/",timeout=3) as reply:
-            self.assertIn(b"3 indexed listings",reply.read())
+            page = reply.read()
+            self.assertIn(b"3 indexed listings",page)
+            self.assertIn(b"Browse jobs",page)
+            self.assertIn(b"Junior Python Engineer",page)
+            self.assertIn(b"/assets/workspace.css",page)
+            self.assertIn("script-src 'self'",reply.headers["Content-Security-Policy"])
+            self.assertEqual(reply.headers["Referrer-Policy"],"same-origin")
+        with urlopen(base+"/assets/workspace.css",timeout=3) as reply:
+            self.assertEqual(reply.headers.get_content_type(),"text/css")
+        query = urlencode({"query":"Python","method":"keyword","csrf":self.app.csrf}).encode()
+        with urlopen(base+"/search",data=query,timeout=3) as reply:
+            self.assertIn(b"Matching jobs",reply.read())
         req = Request(base+"/api/search",data=b'{"query":"Python","method":"vector"}',
                       headers={"Content-Type":"application/json"})
         with urlopen(req,timeout=3) as reply:
@@ -144,6 +155,10 @@ class ProductTests(unittest.TestCase):
         body = urlencode({"job":"gh-wooga-1","wanted":"1","csrf":self.app.csrf}).encode()
         with urlopen(base+"/save",data=body,timeout=3) as reply:
             self.assertIn(b"Junior Python Engineer",reply.read())
+        remove = urlencode({"job":"gh-wooga-1","wanted":"0","csrf":self.app.csrf}).encode()
+        req = Request(base+"/save",data=remove,headers={"Accept":"application/json"})
+        with urlopen(req,timeout=3) as reply:
+            self.assertEqual(json.load(reply),{"count":0})
         req = Request(base+"/save",data=body,headers={"Origin":"https://unrelated.example"})
         with self.assertRaises(HTTPError) as err:
             urlopen(req,timeout=3)

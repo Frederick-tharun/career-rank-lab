@@ -1,7 +1,6 @@
 """Career Rank: local real-listing search, matching, and saved shortlist."""
 import argparse
 from dataclasses import asdict
-from html import escape
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import os
@@ -15,15 +14,7 @@ from . import catalog
 from .search import FIELDS
 from .understanding import extract
 
-CSS = '''*{box-sizing:border-box}body{margin:0;color:#173040;background:#f1f5f3;font:16px/1.5 system-ui}
-main,header div{max-width:1000px;padding:24px;margin:auto}header{color:#fff;background:#123d3c}
-h1{font-size:clamp(2rem,4vw,3rem);margin:.1em 0}article,form.search{background:white;border:1px solid #bbcfc8;
-border-radius:14px;padding:18px;margin:12px 0}label{display:grid;font-weight:600;gap:4px}label.check{display:block}
-input,button,select,textarea{font:inherit;padding:8px;border:1px solid #66877f;border-radius:6px}textarea{width:100%;resize:vertical}
-fieldset{display:flex;flex-wrap:wrap;gap:12px;border:0;padding:0;margin:13px 0}button{background:#005e63;color:white;cursor:pointer}
-a{color:#006454}header a{color:white}small{color:#375d62}header small{color:#c5e1da}
-.cardActions{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:8px}article h3{margin:.25em 0}
-.notice{background:#e5efeb;padding:12px;border-radius:6px}.nav{display:flex;gap:18px}'''
+from .interface import ASSETS, render
 
 
 class Product:
@@ -83,72 +74,6 @@ class Product:
                  "terms":h.terms,"concepts":h.concepts} for h in hits],notes,warning
 
 
-def render(app, data=None, rows=None, notes=None, warning="", saved_only=False):
-    data = data or {}
-    _,jobs,sources,feeds = app.state()
-    # Read bookmark IDs independently of the listing index lifetime.
-    with catalog.db(app.path) as conn:
-        saved = dict(conn.execute("SELECT job_id,saved_at FROM saved"))
-    e = escape
-    def select(name,label,options,default=""):
-        selected = data.get(name,default)
-        opts = "".join(f'<option value="{e(value)}"{" selected" if selected==value else ""}>{e(caption)}</option>'
-                       for value,caption in options)
-        return f'<label>{e(label)}<select name="{name}">{opts}</select></label>'
-    filters = "".join(select(key,"Location" if key=="city" else key.replace("_"," ").title(),
-                   [("","Any")]+[(x,x) for x in sorted({getattr(j,key) for j in jobs},key=str.casefold)])
-                      for key in ("city","work_mode","level"))
-    choices = select("mode","Match by",[("query","Job search"),("resume","Résumé / skills")],"query")
-    rankers = select("method","Ranking",[("hybrid","Hybrid"),("vector","Embedding"),("keyword","Keyword")],"hybrid")
-    if saved_only:
-        rows = [{"job":{**asdict(j),**sources[j.id]}} for j in jobs if j.id in saved]
-    cards = []
-    for row in rows or []:
-        j = row["job"]
-        terms = ", ".join(row.get("terms",())) or "None"
-        mark = "0" if j["id"] in saved else "1"
-        label = "Remove from saved" if mark=="0" else "Save job"
-        date = j["observed"][:10]
-        origin = "Imported" if j["board"]=="csv" else "Feed refreshed"
-        cards.append(f'''<article><small>{e(j["company"])} · {e(j["city"])} · {e(j["work_mode"])} · {origin} {e(date)}</small>
-<h3>{e(j["title"])}</h3><p>{e(j["description"][:370])}{"…" if len(j["description"])>370 else ""}</p>
-<details><summary>Search evidence</summary><p>Shared terms: {e(terms)}. An embedding score reflects similarity, not hiring eligibility.</p></details>
-<div class="cardActions"><a rel="noopener noreferrer" href="{e(j["source"])}">View original posting ↗</a>
-<form method="post" action="/save"><input type="hidden" name="csrf" value="{app.csrf}">
-<input type="hidden" name="job" value="{e(j["id"])}"><input type="hidden" name="wanted" value="{mark}">
-<button>{label}</button></form></div></article>''')
-    unavailable = set(saved)-{j.id for j in jobs}
-    if saved_only:
-        for key in sorted(unavailable):
-            cards.append(f'''<article><p>This saved job is no longer in the current catalogue.</p>
-<form action="/save" method="post"><input type="hidden" name="csrf" value="{app.csrf}">
-<input type="hidden" name="wanted" value="0"><input type="hidden" name="job" value="{e(key)}"><button>Remove from saved</button></form></article>''')
-    active = [f for f in feeds if f[0]!="csv"]
-    freshness = " · ".join(f"{e(catalog.BOARDS.get(b,b))}: {n} ({e(stamp[:10])})" for b,stamp,n in active)
-    if not jobs:
-        freshness = "No listings yet. Run the sync command in the README or import a source CSV."
-    else:
-        freshness = freshness or "Imported listings. Check each original source for current availability."
-    result = (f"<h2>{'Saved jobs' if saved_only else 'Matching jobs'}</h2>" +
-              ("".join(cards) or "<p>No matches in the current catalogue.</p>")) if rows is not None else ""
-    grounded = "" if not notes else "<p>Extracted phrases: " + e(", ".join(sum(notes.values(),[])) or "none") + "</p>"
-    checked = "checked" if data.get("understand") else ""
-    alert = f'<p class="notice" role="status">{e(warning)}</p>' if warning else ""
-    form = "" if saved_only else f'''<form class="search" action="/search" method="post">
-<input type="hidden" name="csrf" value="{app.csrf}"><fieldset>{choices}{rankers}{filters}</fieldset>
-<label>What are you looking for?
-<textarea name="query" rows="4" maxlength="6000" required placeholder="Example: build RAG search and evaluate retrieval relevance">{e(data.get("query",""))}</textarea></label>
-<p><label class="check"><input type="checkbox" name="understand" value="yes" {checked}>
-Extract explicit roles and skills with local Ollama (optional)</label></p>
-<button>Find jobs</button></form>'''
-    return f'''<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Career Rank · Job search</title><style>{CSS}</style><header><div><h1>Career Rank</h1>
-<p>Find roles from employer feeds using a search query or your skills.</p><nav class="nav"><a href="/">Search</a>
-<a href="/saved">Saved jobs ({len(saved)})</a></nav></div></header><main><p class="notice">{len(jobs)} indexed listings. {freshness}</p>
-<p>Search text is processed locally and not saved. Remove contact details before pasting a résumé.</p>
-{form}{alert}{grounded}{result}</main></html>'''
-
-
 def handler(app):
     class Handler(BaseHTTPRequestHandler):
         def log_message(self,*args):
@@ -161,8 +86,8 @@ def handler(app):
             self.send_header("Content-Length",str(len(raw)))
             self.send_header("Cache-Control","no-store")
             self.send_header("X-Content-Type-Options","nosniff")
-            self.send_header("Content-Security-Policy","default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'")
-            self.send_header("Referrer-Policy","no-referrer")
+            self.send_header("Content-Security-Policy","default-src 'none'; style-src 'self'; script-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'")
+            self.send_header("Referrer-Policy","same-origin")
             self.end_headers()
             self.wfile.write(raw)
 
@@ -173,6 +98,9 @@ def handler(app):
         def do_GET(self):
             if not self.allowed_host():
                 return self.send("Invalid Host","text/plain",400)
+            if self.path in ASSETS:
+                path,mime = ASSETS[self.path]
+                return self.send(path.read_text(encoding="utf-8"),mime)
             if self.path in ("/","/saved"):
                 return self.send(render(app,saved_only=self.path=="/saved"))
             if self.path=="/healthz":
@@ -205,6 +133,10 @@ def handler(app):
                     if data.get("wanted") not in {"0","1"}:
                         raise ValueError("Invalid saved-listing action.")
                     catalog.save(app.path,data["job"],data["wanted"]=="1")
+                    if self.headers.get("Accept") == "application/json":
+                        with catalog.db(app.path) as conn:
+                            count = conn.execute("SELECT COUNT(*) FROM saved").fetchone()[0]
+                        return self.send(json.dumps({"count":count}),"application/json")
                     self.send_response(303)
                     self.send_header("Location","/saved")
                     self.send_header("Content-Length","0")

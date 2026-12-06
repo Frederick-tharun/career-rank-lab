@@ -1,6 +1,7 @@
 __pycache__/
 *.py[cod]
 .venv/
+.venv312/
 .DS_Store
 benchmark.json
 !docs/benchmark.json

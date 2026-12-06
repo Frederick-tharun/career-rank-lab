@@ -1,0 +1,31 @@
+id,title,city,work_mode,language,level,description
+j01,AI Search Engineer,Berlin,remote,English,associate,Build semantic retrieval hybrid ranking and reranking in Python. Evaluate nDCG and recall for search.
+j02,Junior Data Analyst,Erlangen,hybrid,English,junior,Build Power BI dashboards and write SQL to report customer service KPIs.
+j03,Graduate ML Engineer,Munich,onsite,English,graduate,Train and evaluate computer vision models in PyTorch. Deploy inference services and monitor model drift.
+j04,AI Automation Specialist,Berlin,hybrid,English,junior,Automate marketing workflows using APIs and low-code tools. Add validation and human approvals.
+j05,Senior Search Platform Engineer,Munich,remote,English,senior,Own Elasticsearch indexing latency and distributed search. Mentor engineers and maintain AWS infrastructure.
+j06,Analytics Engineer,Hamburg,hybrid,English,junior,Build dimensional models with dbt and SQL. Test data quality and publish trusted business metrics.
+j07,CRM Analyst,Berlin,hybrid,English,associate,Analyze retention cohorts and customer segmentation. Design A/B tests for lifecycle campaigns.
+j08,Controller Finance,Frankfurt,hybrid,German,associate,Build monthly financial reporting dashboards and budgeting forecasts in Excel and Power BI.
+j09,Customer Success Specialist,Munich,onsite,German,junior,Onboard clients and answer service questions in German. Train users on the CRM platform.
+j10,Forward Deployed Engineer,Munich,onsite,English,associate,Work with clients to scope needs and deploy LLM workflows. Build Python and ERP integrations.
+j11,Junior Data Scientist,Berlin,onsite,English,junior,Build machine learning models using Python and SQL. Predict engagement and evaluate experiments.
+j12,Data Engineer,Cologne,remote,English,associate,Implement ingestion pipelines in Python and Airflow. Monitor warehouse freshness and write data quality checks.
+j13,Technical Support Engineer,Hamburg,remote,English,junior,Troubleshoot APIs and read application logs. Help users diagnose and resolve integration issues.
+j14,Knowledge Assistant Engineer,Berlin,hybrid,English,associate,Build RAG with source citations and evaluate grounding. Deploy FastAPI services with Docker.
+j15,Software QA Analyst,Nuremberg,hybrid,English,junior,Design automated regression tests and evaluate browser performance. Report defects and track releases.
+j16,Medical Imaging Research Engineer,Erlangen,onsite,English,graduate,Train segmentation models for CT and MRI. Measure Dice and compare vision transformers.
+j17,Speech ML Engineer,Berlin,remote,English,associate,Evaluate speech recognition accuracy and inference latency. Develop transcript processing in Python.
+j18,BI Analyst,Munich,hybrid,English,junior,Build KPI dashboards with Power BI and SQL. Gather requirements and explain findings to operations teams.
+j19,IT Service Administrator,Dresden,onsite,German,junior,Manage access requests and issue tickets. Maintain collaboration software and inventory.
+j20,Junior Product Analyst,Berlin,remote,English,junior,Analyze product funnels and A/B tests. Write SQL and explain adoption metrics to product managers.
+j21,ML Operations Engineer,Frankfurt,remote,English,associate,Deploy model services with Docker and Kubernetes. Track inference latency and operating cost.
+j22,Industrial Maintenance Planner,Nuremberg,onsite,German,associate,Schedule maintenance and maintain equipment service history. Review work orders and spare parts.
+j23,Recruitment Operations Associate,Berlin,hybrid,English,junior,Coordinate interviews and maintain applicant records. Automate scheduling and status communications.
+j24,Recommender Systems Scientist,Munich,hybrid,English,associate,Build item recommendations and personalize candidate matching. Benchmark ranking quality with precision at k.
+j25,Junior Python Developer,Hamburg,remote,English,junior,Build REST APIs and maintain backend services. Write unit tests and review Git pull requests.
+j26,Business Process Analyst,Frankfurt,hybrid,English,associate,Map operational bottlenecks and automate approval flows with Power Automate. Track time saved.
+j27,Search UX Researcher,Berlin,hybrid,English,associate,Study why users reformulate searches. Run usability tests and communicate findings without building ranking models.
+j28,Senior Computer Vision Scientist,Stuttgart,hybrid,English,senior,Design architecture for industrial visual inspection models and mentor an applied research team.
+j29,Marketing Data Analyst,Hamburg,hybrid,English,associate,Analyze marketing attribution and campaigns with Python and SQL. Build Looker dashboards.
+j30,Azure DevOps Engineer,Berlin,remote,English,associate,Build CI pipelines and maintain Azure cloud infrastructure. Monitor Docker container deployments.

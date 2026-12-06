@@ -1,0 +1,21 @@
+[
+{"id":"d01","split":"dev","slice":"exact","query":"SQL Power BI KPI dashboards","grade":{"j02":3,"j18":3,"j08":2,"j29":1}},
+{"id":"d02","split":"dev","slice":"paraphrase","query":"Find work where I can interpret experiments and see where users drop off","grade":{"j20":3,"j07":2,"j11":1}},
+{"id":"d03","split":"dev","slice":"paraphrase","query":"I want to take repetitive back office tasks off a team's plate","grade":{"j26":3,"j04":3,"j23":1}},
+{"id":"d04","split":"dev","slice":"hard_filter","query":"Python APIs developer","city":"Hamburg","work_mode":"remote","grade":{"j25":3,"j13":1}},
+{"id":"d05","split":"dev","slice":"no_match","query":"Classical ballet choreographer","grade":{}},
+{"id":"t01","split":"test","slice":"exact","query":"semantic retrieval reranking nDCG","grade":{"j01":3,"j24":2,"j14":1,"j05":1}},
+{"id":"t02","split":"test","slice":"exact","query":"ETL pipelines SQL dbt","grade":{"j06":3,"j12":2}},
+{"id":"t03","split":"test","slice":"paraphrase","query":"I want to put models into production and watch their response times","grade":{"j21":3,"j03":2,"j30":1,"j17":1}},
+{"id":"t04","split":"test","slice":"paraphrase","query":"Help teams automate repetitive approvals and track hours saved","grade":{"j26":3,"j04":2,"j23":1}},
+{"id":"t05","split":"test","slice":"resume","query":"Seeking entry-level reporting work. Experience explaining monthly performance to customer service teams and building Power BI dashboards.","level":"junior","language":"English","grade":{"j02":3,"j18":3,"j20":1}},
+{"id":"t06","split":"test","slice":"hard_filter","query":"vision models segmentation MRI","city":"Erlangen","language":"English","grade":{"j16":3}},
+{"id":"t07","split":"test","slice":"hard_filter","query":"A/B tests campaign retention cohorts","city":"Berlin","language":"English","grade":{"j07":3,"j20":2,"j11":1}},
+{"id":"t08","split":"test","slice":"no_match","query":"Marine archaeology underwater excavation","grade":{}},
+{"id":"t09","split":"test","slice":"no_match","query":"Computer vision segmentation","city":"Dresden","language":"English","grade":{}},
+{"id":"t10","split":"test","slice":"paraphrase","query":"I want to connect company software and build AI tools beside the customer","grade":{"j10":3,"j04":2,"j14":1,"j13":1}},
+{"id":"t11","split":"test","slice":"exact","query":"Track defects automated regression tests browser","grade":{"j15":3}},
+{"id":"t12","split":"test","slice":"paraphrase","query":"Recommend relevant roles and improve their ordering","grade":{"j24":3,"j01":3,"j05":1}},
+{"id":"t13","split":"test","slice":"exact","query":"RAG FastAPI Docker citations","grade":{"j14":3,"j01":1}},
+{"id":"t14","split":"test","slice":"resume","query":"Python SQL model evaluation. Interested in predicting customer engagement and building ML experiments.","level":"junior","grade":{"j11":3,"j20":2}}
+]
